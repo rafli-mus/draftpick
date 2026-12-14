@@ -33,7 +33,11 @@
       <div class="vs">VS</div>
       <div class="team enemy"><div class="team-h"><i></i>Musuh</div><div class="slots" id="enemySlots"></div></div>
     </div>
-    <div class="banbar"><span class="lbl">BAN</span><div id="banSlots" class="banrow"></div></div>
+    <div class="bans2">
+      <div class="banteam a"><span class="lbl">Ban Tim Kita</span><div id="banA" class="banrow"></div></div>
+      <div class="banteam e"><span class="lbl">Ban Musuh</span><div id="banB" class="banrow"></div></div>
+    </div>
+    <div id="turnBox" class="panel turn"></div>
 
     <div class="panel winpanel">
       <div class="panel-h"><h2>Peluang Menang</h2><div class="acts"><button class="help" data-help="peluang">?</button><button id="resetBtn" class="btn-ghost sm">↺ Draft Baru</button></div></div>
@@ -45,7 +49,7 @@
 
     <div class="seg" id="draftSeg">
       <button data-dtab="reco" class="on">Rekomendasi</button>
-      <button data-dtab="ban">Ancaman &amp; Ban</button>
+      <button data-dtab="ban">Ban</button>
       <button data-dtab="emblem">Emblem</button>
     </div>
 
@@ -55,8 +59,10 @@
       <div id="recoList" class="list"></div>
     </div>
     <div class="panel" data-dpanel="ban" hidden>
-      <div class="panel-h"><h2>Hero Paling Berbahaya untuk Musuh</h2><button class="help" data-help="ancaman">?</button></div>
+      <div class="panel-h"><h2>Rekomendasi Ban Tim Kita</h2><button class="help" data-help="ancaman">?</button></div>
       <div id="threatList" class="list"></div>
+      <div class="panel-h sub"><h2>Kemungkinan Di-ban Musuh</h2></div>
+      <div id="foeBanList" class="list"></div>
     </div>
     <div class="panel" data-dpanel="emblem" hidden>
       <div class="panel-h"><h2>Emblem &amp; Build Tim Kita</h2><button class="help" data-help="emblem">?</button></div>
@@ -127,7 +133,22 @@
 </div>
 <div id="toast" class="toast" hidden></div>
 
-<div id="loading" class="loading"><img src="icon.svg" alt=""><div>Memuat data hero…</div></div>
+<!-- Animasi pembuka -->
+<div id="intro" class="intro" aria-label="Memuat DraftPick">
+  <div class="i-glow i-blue"></div><div class="i-glow i-red"></div><div class="i-flash"></div>
+  <svg class="i-logo" viewBox="226 195 572 653" aria-hidden="true">
+    <path class="p-v" d="M256,267 256,412 296,446 301,446 328,419 509,573 514,573 767,358 767,267 763,267 511,476Z" fill="#f4f5f7"/>
+    <path class="p-red" d="M767,363 699,417 722,445 729,444 766,412Z" fill="#ff3b30"/>
+    <path class="p-bar" d="M284,570 279,583 282,600 390,703 480,703 327,546Z" fill="#f4f5f7"/>
+    <path class="p-top" d="M407,332 413,342 456,377 461,377 511,326 562,378 616,336 514,227 509,227Z" fill="#2f66f6"/>
+    <path class="p-bot" d="M628,704 538,704 511,730 422,730 422,734 509,816 514,816Z" fill="#2f66f6"/>
+    <path class="p-left" d="M327,425 256,495 256,575 274,593 278,593 282,570 322,545 360,506 327,473Z" fill="#2f66f6"/>
+    <path class="p-right" d="M700,427 696,427 696,473 663,502 698,544 643,599 620,582 620,671 710,671 693,646 767,575 767,495Z" fill="#2f66f6"/>
+  </svg>
+  <div class="i-word" aria-hidden="true"><span>D</span><span>R</span><span>A</span><span>F</span><span>T</span><b><span>P</span><span>I</span><span>C</span><span>K</span></b></div>
+  <div class="i-tag">Pick tepat, peluang menang terlihat</div>
+  <div class="i-foot"><div class="i-bar"><i></i></div><div id="introMsg">Memuat data hero…</div></div>
+</div>
 <script src="update.js"></script>
 <script src="app.js"></script>
 </body>

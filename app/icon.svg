@@ -1,40 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <defs>
-    <radialGradient id="bg" cx="50%" cy="35%" r="80%">
-      <stop offset="0" stop-color="#1c2747"/><stop offset=".6" stop-color="#0d1326"/><stop offset="1" stop-color="#070a15"/>
-    </radialGradient>
-    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#fff1b8"/><stop offset=".35" stop-color="#f2c14e"/><stop offset=".7" stop-color="#c88a1e"/><stop offset="1" stop-color="#8a5a10"/>
-    </linearGradient>
-    <linearGradient id="goldEdge" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#ffe9a3"/><stop offset="1" stop-color="#a86d14"/>
-    </linearGradient>
-    <linearGradient id="inner" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#16213f"/><stop offset="1" stop-color="#0a0f20"/>
-    </linearGradient>
-    <linearGradient id="gem" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#b8f3ff"/><stop offset=".45" stop-color="#38bdf8"/><stop offset="1" stop-color="#1d4ed8"/>
-    </linearGradient>
-    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
-      <feGaussianBlur stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
-  </defs>
-  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-  <!-- sayap kiri & kanan -->
-  <g fill="url(#gold)" opacity=".95">
-    <path d="M150 196 62 168l40 40-30 4 52 34-22 10 62 18z"/>
-    <path d="M362 196l88-28-40 40 30 4-52 34 22 10-62 18z"/>
-  </g>
-  <!-- perisai -->
-  <path d="M256 70l128 52v118c0 92-56 158-128 196-72-38-128-104-128-196V122z" fill="url(#gold)" stroke="url(#goldEdge)" stroke-width="6"/>
-  <path d="M256 102l100 41v97c0 74-44 128-100 160-56-32-100-86-100-160v-97z" fill="url(#inner)"/>
-  <!-- mahkota kecil -->
-  <path d="M214 92l18 22 24-30 24 30 18-22-8 36h-68z" fill="url(#gold)" stroke="#8a5a10" stroke-width="3"/>
-  <!-- permata -->
-  <g filter="url(#glow)">
-    <path d="M256 150l62 88-62 112-62-112z" fill="url(#gem)"/>
-  </g>
-  <path d="M256 150l62 88h-62z" fill="#ffffff" opacity=".28"/>
-  <path d="M194 238h62l0 112z" fill="#0b1b4d" opacity=".35"/>
-  <path d="M256 150l62 88-62 112-62-112z" fill="none" stroke="#e0f7ff" stroke-width="4" opacity=".8"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs><radialGradient id="bg" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#1a1f2b"/><stop offset="1" stop-color="#0b0d12"/></radialGradient></defs>
+  <rect width="1024" height="1024" rx="230" fill="url(#bg)"/>
+<g transform="translate(512 521) scale(1.16) translate(-512 -521)">
+  <path d="M256,267 256,412 296,446 301,446 328,419 509,573 514,573 767,358 767,267 763,267 511,476Z" fill="#f4f5f7"/>
+  <path d="M767,363 699,417 722,445 729,444 766,412Z" fill="#ff3b30"/>
+  <path d="M284,570 279,583 282,600 390,703 480,703 327,546Z" fill="#f4f5f7"/>
+  <path d="M407,332 413,342 456,377 461,377 511,326 562,378 616,336 514,227 509,227Z" fill="#2f66f6"/>
+  <path d="M628,704 538,704 511,730 422,730 422,734 509,816 514,816Z" fill="#2f66f6"/>
+  <path d="M327,425 256,495 256,575 274,593 278,593 282,570 322,545 360,506 327,473Z" fill="#2f66f6"/>
+  <path d="M700,427 696,427 696,473 663,502 698,544 643,599 620,582 620,671 710,671 693,646 767,575 767,495Z" fill="#2f66f6"/>
+</g>
 </svg>

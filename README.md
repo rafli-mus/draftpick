@@ -10,7 +10,8 @@ Aplikasi Android pendamping **draft pick Mobile Legends: Bang Bang**. Setiap kal
 
 - **Peluang menang** tim kita vs musuh, dihitung ulang setiap ada pick, lengkap dengan rinciannya (win rate hero, efek counter, efek sinergi).
 - **Rekomendasi pick** berikutnya (bisa difilter per lane) beserta alasannya, misalnya "kuat lawan Johnson +2,7%" atau "sinergi Tigreal".
-- **Ancaman & ban**: hero yang paling menaikkan peluang musuh.
+- **Ban per tim**: 5 ban tim kita dan 5 ban musuh terpisah. Rekomendasi ban dihitung dari pick kita (misalnya pick Layla → ban hero yang meng-counter Layla), plus prediksi hero yang akan di-ban musuh.
+- **Panduan giliran draft** format **MPL/turnamen** (Ban 3-3, Pick 1-2-2-1, Ban 2-2, Pick 1-2-1) dan **Ranked Mythic**, dengan saran 3 hero di setiap giliran.
 - **Emblem & build** dari build pemain sungguhan (emblem, talent, spell, item inti, win rate, pick rate), plus saran penyesuaian terhadap komposisi musuh yang ditandai sebagai *saran logika*.
 - **Hero & counter**: counter tiap hero, hero yang dikalahkannya, teman setim terbaik, build, dan skill resmi berbahasa Indonesia.
 - **Tier list** S–D per rank, bisa diurutkan menurut tier, win rate, pick rate, atau ban rate.

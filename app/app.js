@@ -16,8 +16,14 @@ let IDX = {}, HERO = {};
 let st = load();
 
 function load() {
-  const d = { rank: "glory", ally: [0, 0, 0, 0, 0], enemy: [0, 0, 0, 0, 0], bans: Array(10).fill(0), lane: "", dtab: "reco", tsort: "tier", trole: "", hrole: "" };
-  try { const s = JSON.parse(localStorage.getItem("dph-state")); if (s && s.ally) return { ...d, ...s }; } catch (e) {}
+  const d = { rank: "glory", ally: [0, 0, 0, 0, 0], enemy: [0, 0, 0, 0, 0], banA: [0, 0, 0, 0, 0], banB: [0, 0, 0, 0, 0], mode: "mpl", first: "ally", lane: "", dtab: "reco", tsort: "tier", trole: "", hrole: "" };
+  try {
+    const s = JSON.parse(localStorage.getItem("dph-state"));
+    if (s && s.ally) {
+      if (s.bans) { s.banA = s.banA || s.bans.slice(0, 5); s.banB = s.banB || s.bans.slice(5, 10); delete s.bans; } // data versi lama (10 ban digabung)
+      return { ...d, ...s };
+    }
+  } catch (e) {}
   // ?demo (portfolio): mulai dengan contoh draft supaya langsung terlihat cara kerjanya
   if (/[?&]demo\b/.test(location.search)) return { ...d, ally: [18, 6, 0, 0, 0], enemy: [17, 56, 25, 0, 0] };
   return d;
@@ -69,7 +75,29 @@ function winProb(A, B) {
   return (pa * (1 - pb)) / (pa * (1 - pb) + pb * (1 - pa));
 }
 const picked = (a) => a.filter(Boolean);
-const used = () => new Set([...picked(st.ally), ...picked(st.enemy), ...picked(st.bans)]);
+const SIDES = ["ally", "enemy", "banA", "banB"];
+const used = () => new Set(SIDES.flatMap((k) => picked(st[k])));
+const SIDENAME = { ally: "Tim Kita", enemy: "Musuh", banA: "Ban Tim Kita", banB: "Ban Musuh" };
+
+/* ================= urutan draft (giliran) ================= */
+// F = tim first pick (sisi biru), S = second pick. Urutan MPL: format turnamen MPL/MSC/M-Series.
+const SEQS = {
+  mpl: { name: "MPL / Turnamen", phases: [
+    ["Ban 1", "ban", "FSFSFS"], ["Pick 1", "pick", "FSSFFS"], ["Ban 2", "ban", "SFSF"], ["Pick 2", "pick", "SFFS"]] },
+  ranked: { name: "Ranked (Mythic)", phases: [
+    ["Ban", "ban", "FSFSFSFSFS"], ["Pick", "pick", "FSSFFSSFFS"]] },
+};
+function draftSteps() {
+  const S = SEQS[st.mode]; if (!S) return [];
+  const sec = st.first === "ally" ? "enemy" : "ally", out = [];
+  for (const [ph, kind, s] of S.phases) for (const c of s) {
+    const team = c === "F" ? st.first : sec;
+    out.push({ ph, kind, team, slot: kind === "pick" ? team : team === "ally" ? "banA" : "banB" });
+  }
+  const seen = {};
+  for (const x of out) { seen[x.slot] = (seen[x.slot] || 0) + 1; x.n = seen[x.slot]; x.done = picked(st[x.slot]).length >= x.n; }
+  return out;
+}
 
 /* ================= penjelasan ================= */
 const HELP = {
@@ -89,9 +117,18 @@ const HELP = {
     <li><span class="tag g">sinergi Y</span>: lebih sering menang saat satu tim dengan Y.</li>
     <li><span class="tag r">lemah lawan Z</span>: hati-hati, hero ini sering kalah dari Z.</li></ul>
     <p>Gunakan filter lane supaya rekomendasinya sesuai posisi yang masih kosong.</p>`,
-  ancaman: `<h3>Ancaman &amp; Ban</h3>
-    <p>Kebalikan dari rekomendasi: hero yang paling menaikkan peluang <b>musuh</b> jika mereka pick-nya, melawan tim kita yang sekarang.</p>
-    <p>Hero di urutan atas cocok jadi <b>kandidat ban</b>, atau di-pick duluan oleh tim kita supaya tidak diambil musuh.</p>`,
+  ancaman: `<h3>Rekomendasi Ban</h3>
+    <p>Setiap tim punya <b>5 ban sendiri</b>. Daftar atas adalah kandidat ban <b>tim kita</b>: hero yang paling menaikkan peluang menang musuh kalau mereka ambil, dihitung melawan hero yang sudah kita pick.</p>
+    <p>Contoh: kalau tim kita sudah pick Layla, hero yang biasanya menang lawan Layla akan naik ke atas dengan tanda <b>counter Layla</b>. Ban hero itu supaya Layla aman.</p>
+    <p>Kalau belum ada pick, urutannya murni dari win rate di rank yang dipilih (hero meta terkuat).</p>
+    <p>Daftar bawah adalah <b>prediksi ban musuh</b>: hero yang paling bagus untuk tim kita, jadi wajar kalau musuh mem-ban-nya. Siapkan hero cadangan.</p>`,
+  giliran: `<h3>Panduan Giliran Draft</h3>
+    <p>Pilih format draft dan siapa yang <b>first pick</b> (sisi biru). Aplikasi menunjukkan giliran sekarang dan memberi 3 saran: pick atau ban untuk tim kita, atau prediksi langkah musuh.</p>
+    <p><b>MPL / Turnamen</b> (dipakai MPL, MSC, dan M-Series):</p>
+    <ul><li>Ban 1: 3 ban per tim, bergantian (F-S-F-S-F-S)</li><li>Pick 1: F, S-S, F-F, S</li>
+    <li>Ban 2: 2 ban per tim, mulai dari tim second pick (S-F-S-F)</li><li>Pick 2: S, F-F, S</li></ul>
+    <p><b>Ranked (Mythic)</b>: 5 ban per tim, lalu pick 1-2-2-2-2-1. Di game, sebagian ban berjalan bersamaan dan aturannya bisa berubah antar-patch, jadi tetap ikuti giliran yang tampil di layar.</p>
+    <p>Kotak kecil di bar giliran = ban, bulat = pick. Biru tim kita, merah musuh.</p>`,
   emblem: `<h3>Emblem &amp; Build</h3>
     <p><span class="badge-data">DATA</span> Emblem, talent, spell, dan item inti diambil dari <b>build yang benar-benar dipakai pemain</b>, lengkap dengan win rate dan seberapa banyak pemain memakainya. Build yang dipakai kurang dari 1% pemain tidak dijadikan saran utama.</p>
     <p><span class="badge-logic">SARAN LOGIKA</span> Penyesuaian terhadap komposisi musuh, misalnya musuh banyak tank atau banyak burst. Moonton tidak menerbitkan data "emblem X melawan hero Y", jadi saran ini diturunkan dari <b>teks efek talent resmi</b> dan ditandai jelas.</p>`,
@@ -135,7 +172,8 @@ function slotHTML(id, side, i) {
 function renderBoard() {
   $("#allySlots").innerHTML = st.ally.map((id, i) => slotHTML(id, "ally", i)).join("");
   $("#enemySlots").innerHTML = st.enemy.map((id, i) => slotHTML(id, "enemy", i)).join("");
-  $("#banSlots").innerHTML = st.bans.map((id, i) => `<button class="ban ${id ? "filled" : ""}" data-side="bans" data-i="${i}" aria-label="Ban ${i + 1}">${id ? img(HERO[id]) : ""}</button>`).join("");
+  for (const k of ["banA", "banB"]) $("#" + k).innerHTML = st[k].map((id, i) => `<button class="ban ${id ? "filled" : ""}" data-side="${k}" data-i="${i}" aria-label="${SIDENAME[k]} ${i + 1}">${id ? img(HERO[id]) : ""}</button>`).join("");
+  renderTurn();
 }
 function verdict(p) {
   if (p >= 0.6) return ["Tim kita unggul jauh", "a"];
@@ -160,10 +198,10 @@ function renderMeter() {
     <div class="bd"><span>Efek sinergi tim</span><b class="a">${f(ta, "syn", (x) => sgn(x, 2))}</b><b class="e">${f(tb, "syn", (x) => sgn(x, 2))}</b></div>
     <div class="bd-note">Biru = tim kita, merah = musuh. Data rank ${RANKNAME[st.rank]}.</div>`;
 }
-function reasons(x, mates, foes) {
+function reasons(x, mates, foes, ban = false) {
   const out = [];
   const cs = foes.map((b) => [b, C(x, b), Craw(x, b)]).sort((a, b) => b[1] - a[1]);
-  cs.filter((c) => c[1] >= 0.004).slice(0, 3).forEach(([b, , v]) => out.push(`<span class="tag g">kuat lawan ${esc(HERO[b].name)} ${sgn(v)}</span>`));
+  cs.filter((c) => c[1] >= 0.004).slice(0, 3).forEach(([b, , v]) => out.push(`<span class="tag ${ban ? "r" : "g"}">${ban ? "counter" : "kuat lawan"} ${esc(HERO[b].name)} ${sgn(v)}</span>`));
   cs.filter((c) => c[1] <= -0.008).slice(-2).forEach(([b, , v]) => out.push(`<span class="tag r">lemah lawan ${esc(HERO[b].name)} ${sgn(v)}</span>`));
   mates.map((a) => [a, Sy(x, a), Syraw(x, a)]).sort((a, b) => b[1] - a[1]).filter((c) => c[1] >= 0.004).slice(0, 2)
     .forEach(([a, , v]) => out.push(`<span class="tag g">sinergi ${esc(HERO[a].name)} ${sgn(v)}</span>`));
@@ -187,14 +225,22 @@ function renderReco() {
         <div class="btns"><button class="act a" data-add="ally" data-id="${r.id}">Pick</button><button class="act o" data-hero="${r.id}">Detail</button></div></div>
         <div class="pct"><b>${pct(r.p)}</b><small class="${r.gain >= 0 ? "pos" : "neg"}">${sgn(r.gain)}</small></div></div>`;
     }).join("");
-  $("#threatList").innerHTML = B.length >= 5 ? `<div class="empty">Musuh sudah lengkap 5 hero.</div>` :
-    suggest(B, A, "", 8).map((r, i) => {
+  const full = picked(st.banA).length >= 5;
+  $("#threatList").innerHTML = B.length >= 5 ? `<div class="empty">Musuh sudah lengkap 5 hero, tidak ada lagi yang perlu di-ban.</div>` :
+    banRecs(10).map((r, i) => {
       const h = HERO[r.id];
       return `<div class="rc"><div class="av">${img(h)}<span class="rk">${i + 1}</span></div>
         <div><div class="nm">${esc(h.name)}${fewTag(r.id)}</div><div class="meta">${roles(h)} · ban rate ${pct(brate(r.id))}</div>
-        <div class="tags">${reasons(r.id, B, A)}</div>
-        <div class="btns"><button class="act e" data-add="bans" data-id="${r.id}">Ban</button><button class="act o" data-add="enemy" data-id="${r.id}">Musuh pick</button></div></div>
+        <div class="tags">${reasons(r.id, B, A, true) || '<span class="tag">win rate tinggi di rank ini</span>'}</div>
+        <div class="btns"><button class="act e" data-add="banA" data-id="${r.id}" ${full ? "disabled" : ""}>Ban</button><button class="act o" data-add="enemy" data-id="${r.id}">Musuh pick</button><button class="act o" data-hero="${r.id}">Detail</button></div></div>
         <div class="pct"><b style="color:var(--enemy)">${pct(r.p)}</b><small style="color:var(--mut)">peluang musuh</small></div></div>`;
+    }).join("");
+  $("#foeBanList").innerHTML = A.length >= 5 ? `<div class="empty">Tim kita sudah lengkap.</div>` :
+    suggest(A, B, "", 5).map((r) => {
+      const h = HERO[r.id];
+      return `<div class="rc mini"><div class="av">${img(h)}</div>
+        <div><div class="nm">${esc(h.name)}</div><div class="meta">${roles(h)} · bagus untuk tim kita (${pct(r.p)})</div></div>
+        <div class="btns"><button class="act e" data-add="banB" data-id="${r.id}">Musuh ban</button></div></div>`;
     }).join("");
 }
 
@@ -253,13 +299,41 @@ function setDtab(t) {
   $$("#draftSeg button").forEach((b) => b.classList.toggle("on", b.dataset.dtab === t));
   $$("[data-dpanel]").forEach((p) => (p.hidden = p.dataset.dpanel !== t));
 }
+// Kandidat ban tim kita = hero yang paling menaikkan peluang MUSUH kalau mereka ambil (melawan pick kita sekarang).
+function banRecs(n) { return suggest(picked(st.enemy), picked(st.ally), "", n); }
+
+function renderTurn() {
+  const box = $("#turnBox"); if (!box) return;
+  const modes = [["mpl", "MPL"], ["ranked", "Ranked"], ["free", "Bebas"]];
+  let h = `<div class="turn-h"><div class="seg mini">${modes.map(([k, v]) => `<button data-mode="${k}" class="${st.mode === k ? "on" : ""}">${v}</button>`).join("")}</div>
+    ${st.mode !== "free" ? `<button class="fp ${st.first}" data-first="1">${st.first === "ally" ? "Kita first pick" : "Musuh first pick"} ⇄</button>` : ""}
+    <button class="help" data-help="giliran">?</button></div>`;
+  if (st.mode === "free") { box.innerHTML = h + `<div class="turn-note">Mode bebas: isi slot pick dan ban sesukamu. Pilih <b>MPL</b> atau <b>Ranked</b> untuk panduan giliran langkah demi langkah.</div>`; return; }
+  const steps = draftSteps(), cur = steps.find((s) => !s.done);
+  h += `<div class="steps">${steps.map((s) => `<i class="${s.team === "ally" ? "a" : "e"} ${s.kind} ${s.done ? "done" : ""} ${s === cur ? "cur" : ""}" title="${s.ph}"></i>`).join("")}</div>`;
+  if (!cur) { box.innerHTML = h + `<div class="turn-now done">✓ Draft selesai. Cek tab <b>Emblem</b> untuk build tim kita.</div>`; return; }
+  const A = picked(st.ally), B = picked(st.enemy), ours = cur.team === "ally";
+  const what = cur.kind === "ban" ? "BAN" : "PICK", who = ours ? "Tim Kita" : "Musuh";
+  let recs, btn, note;
+  if (cur.kind === "pick" && ours) { recs = suggest(A, B, st.lane, 3); btn = ["a", "ally", "Pick"]; note = "Pick terbaik untuk tim kita sekarang"; }
+  else if (cur.kind === "ban" && ours) { recs = banRecs(3); btn = ["e", "banA", "Ban"]; note = "Ban hero yang paling berbahaya di tangan musuh"; }
+  else if (cur.kind === "pick") { recs = suggest(B, A, "", 3); btn = ["e", "enemy", "Musuh pick"]; note = "Prediksi: pick terkuat musuh melawan kita. Masukkan pilihan musuh yang sebenarnya"; }
+  else { recs = suggest(A, B, "", 3); btn = ["e", "banB", "Musuh ban"]; note = "Prediksi: musuh kemungkinan mem-ban hero terbaik untuk kita. Siapkan cadangan"; }
+  h += `<div class="turn-now ${ours ? "a" : "e"}"><div><small>${esc(cur.ph)} · ${cur.kind === "ban" ? "Ban" : "Pick"} ke-${cur.n} ${who}</small><b>Giliran ${what} ${who}</b></div>
+    <button class="act o" data-side="${cur.slot}" data-i="${st[cur.slot].indexOf(0)}">Pilih manual</button></div>
+    <div class="turn-note">${note}:</div>
+    <div class="turn-recs">${recs.map((r) => `<button class="tr-hero" data-add="${btn[1]}" data-id="${r.id}">${img(HERO[r.id])}<span>${esc(HERO[r.id].name)}</span><small>${btn[2]}</small></button>`).join("")}</div>`;
+  if (st.mode === "ranked") h += `<div class="turn-note dim">Urutan ranked bisa berubah antar-patch. Selalu ikuti giliran yang tampil di game.</div>`;
+  box.innerHTML = h;
+}
+
 function renderDraft() { renderBoard(); renderMeter(); renderReco(); renderEmblem(); setDtab(st.dtab); save(); }
 
 /* ================= picker ================= */
 let pick = null, roleF = "";
 function openPicker(side, i) {
   pick = { side, i };
-  $("#pickerTitle").textContent = side === "bans" ? `Ban ${i + 1}` : side === "ally" ? `Tim Kita · Pick ${i + 1}` : `Musuh · Pick ${i + 1}`;
+  $("#pickerTitle").textContent = side.startsWith("ban") ? `${SIDENAME[side]} ${i + 1}` : `${SIDENAME[side]} · Pick ${i + 1}`;
   $("#pickerSearch").value = ""; $("#picker").hidden = false; renderPicker();
 }
 function roleChips(cur, attr) {
@@ -273,9 +347,9 @@ function renderPicker() {
     .map((h) => `<button class="hc ${u.has(h.id) && h.id !== cur ? "taken" : ""}" data-pick="${h.id}">${img(h)}<span>${esc(h.name)}</span></button>`).join("");
 }
 function place(side, id) {
-  for (const k of ["ally", "enemy", "bans"]) st[k] = st[k].map((x) => (x === id ? 0 : x));
+  for (const k of SIDES) st[k] = st[k].map((x) => (x === id ? 0 : x));
   const i = st[side].indexOf(0);
-  if (i < 0) { toast(side === "bans" ? "Slot ban sudah penuh." : side === "ally" ? "Tim kita sudah 5 hero." : "Musuh sudah 5 hero."); return; }
+  if (i < 0) { toast(side.startsWith("ban") ? `${SIDENAME[side]} sudah 5 hero.` : side === "ally" ? "Tim kita sudah 5 hero." : "Musuh sudah 5 hero."); return; }
   st[side][i] = id; $("#heroSheet").hidden = true; renderDraft();
 }
 
@@ -318,7 +392,7 @@ async function showHero(id) {
     <div class="kpis"><div class="kpi"><b>${pct(wr(id))}</b><small>Win rate</small></div><div class="kpi"><b>${pct(prate(id), 2)}</b><small>Pick rate</small></div><div class="kpi"><b>${pct(brate(id))}</b><small>Ban rate</small></div></div>
     ${d.ability && d.ability.length === 4 ? `<div class="abil">${d.ability.map((v, i) => `<div>${ABIL[i]}<i><u style="width:${Math.min(100, v)}%"></u></i></div>`).join("")}</div>` : ""}
     ${d.story ? `<div class="story">“${esc(d.story)}”</div>` : ""}
-    <div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap"><button class="act a" data-add="ally" data-id="${id}">Pick ke Tim Kita</button><button class="act e" data-add="enemy" data-id="${id}">Musuh Pick</button><button class="act o" data-add="bans" data-id="${id}">Ban</button></div>
+    <div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap"><button class="act a" data-add="ally" data-id="${id}">Pick ke Tim Kita</button><button class="act e" data-add="enemy" data-id="${id}">Musuh Pick</button><button class="act o" data-add="banA" data-id="${id}">Ban (Tim Kita)</button></div>
     <div class="seg mini" style="margin-top:14px">${Object.entries(tabs).map(([k, v]) => `<button data-htab="${k}" data-hid="${id}" class="${htab === k ? "on" : ""}">${v}</button>`).join("")}</div>
     <div>${body}</div>
     <p class="note">Statistik rank ${RANKNAME[st.rank]}.</p>`;
@@ -475,8 +549,10 @@ document.addEventListener("click", (e) => {
   else if (t.id === "appCheck") appCheck();
   else if (t.id === "appInstall") appInstall();
   else if (d.dtab) { setDtab(d.dtab); save(); }
+  else if (d.mode) { st.mode = d.mode; renderTurn(); save(); }
+  else if (d.first) { st.first = st.first === "ally" ? "enemy" : "ally"; renderTurn(); save(); }
   else if (d.side) openPicker(d.side, +d.i);
-  else if (d.pick) { const id = +d.pick; for (const k of ["ally", "enemy", "bans"]) st[k] = st[k].map((x) => (x === id ? 0 : x)); st[pick.side][pick.i] = id; $("#picker").hidden = true; renderDraft(); }
+  else if (d.pick) { const id = +d.pick; for (const k of SIDES) st[k] = st[k].map((x) => (x === id ? 0 : x)); st[pick.side][pick.i] = id; $("#picker").hidden = true; renderDraft(); }
   else if (d.role !== undefined) { roleF = d.role; renderPicker(); }
   else if (d.hrole !== undefined) { st.hrole = d.hrole; renderHeroGrid(); save(); }
   else if (d.trole !== undefined) { st.trole = d.trole; renderTier(); save(); }
@@ -490,9 +566,9 @@ $("#pickerClear").onclick = () => { st[pick.side][pick.i] = 0; $("#picker").hidd
 $("#pickerSearch").oninput = renderPicker;
 $("#heroSearch").oninput = renderHeroGrid;
 $("#resetBtn").onclick = async () => {
-  if (!picked(st.ally).length && !picked(st.enemy).length && !picked(st.bans).length) { toast("Draft sudah kosong."); return; }
-  if (!(await ask("Mulai draft baru?", "Semua pick tim kita, pick musuh, dan ban akan dikosongkan.", "Kosongkan", true))) return;
-  st.ally = [0, 0, 0, 0, 0]; st.enemy = [0, 0, 0, 0, 0]; st.bans = Array(10).fill(0); st.lane = "";
+  if (!used().size) { toast("Draft sudah kosong."); return; }
+  if (!(await ask("Mulai draft baru?", "Semua pick dan ban kedua tim akan dikosongkan.", "Kosongkan", true))) return;
+  st.ally = [0, 0, 0, 0, 0]; st.enemy = [0, 0, 0, 0, 0]; st.banA = [0, 0, 0, 0, 0]; st.banB = [0, 0, 0, 0, 0]; st.lane = "";
   renderDraft(); window.scrollTo({ top: 0, behavior: "smooth" }); toast("Draft dikosongkan. Siap draft baru!");
 };
 $("#rankSel").onchange = async (e) => { st.rank = e.target.value; await stats(st.rank); renderDraft(); renderTier(); renderUpdate(); };
@@ -505,22 +581,38 @@ window.onAndroidBack = function () {
   return false;
 };
 
+// Animasi pembuka: tampil minimal ±2,6 dtk (bisa dilewati dengan ketuk setelah data siap).
+const Intro = (() => {
+  const el = $("#intro"), t0 = performance.now();
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let ready = false, closed = false;
+  const close = () => {
+    if (closed || !el) return; closed = true;
+    el.classList.add("out"); setTimeout(() => el.remove(), 650);
+  };
+  el && el.addEventListener("click", () => ready && close());
+  return {
+    done() { ready = true; if (el) { el.classList.add("ready"); $("#introMsg").textContent = "Data siap"; } setTimeout(close, Math.max(0, (calm ? 300 : 2600) - (performance.now() - t0))); },
+    fail(msg) { el && el.classList.add("ready", "err"); $("#introMsg").textContent = msg; },
+  };
+})();
+
 (async function init() {
   try {
     BASE = await getJSON("data/base.json");
     BASE.ids.forEach((id, i) => (IDX[id] = i));
     BASE.heroes.forEach((h) => (HERO[h.id] = h));
-    for (const k of ["ally", "enemy", "bans"]) st[k] = st[k].map((x) => (HERO[x] ? x : 0));
+    for (const k of SIDES) st[k] = (st[k] || [0, 0, 0, 0, 0]).map((x) => (HERO[x] ? x : 0));
     $("#rankSel").value = st.rank;
     const rfd = (BASE.meta.rankFetched || {})[st.rank] || BASE.meta.fetched;
     $("#dataStamp").textContent = `Data resmi · ${rfd.slice(0, 10)}`;
     await stats(st.rank);
     renderDraft(); renderHeroGrid(); renderTier(); renderInfo(); renderUpdate();
-    $("#loading").hidden = true;
+    Intro.done();
     const m = location.hash.match(/^#(hero=(\d+)(?:&tab=(\w+))?|scr=(\w+)(?:&dtab=(\w+))?)/);
     if (m && m[2] && HERO[+m[2]]) { if (m[3]) htab = m[3]; await showHero(+m[2]); }
     if (m && m[4]) go(m[4]);
     if (m && m[5]) setDtab(m[5]);
-  } catch (err) { $("#loading").lastElementChild.textContent = "Gagal memuat data: " + err.message; }
+  } catch (err) { Intro.fail("Gagal memuat data: " + err.message); }
   if ("serviceWorker" in navigator && !/DraftPickApp/.test(navigator.userAgent)) navigator.serviceWorker.register("sw.js").catch(() => {});
 })();
