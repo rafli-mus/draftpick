@@ -1,0 +1,16 @@
+# Kunci penandatangan APK — JANGAN pernah di-commit
+android/release.keystore
+android/keystore.properties
+*.jks
+*.keystore
+
+# Hasil build
+android/build/
+android/dist/
+*.apk
+*.idsig
+
+# Cache & log
+tools/.cache/
+*.log
+__pycache__/

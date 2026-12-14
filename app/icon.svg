@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="35%" r="80%">
+      <stop offset="0" stop-color="#1c2747"/><stop offset=".6" stop-color="#0d1326"/><stop offset="1" stop-color="#070a15"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff1b8"/><stop offset=".35" stop-color="#f2c14e"/><stop offset=".7" stop-color="#c88a1e"/><stop offset="1" stop-color="#8a5a10"/>
+    </linearGradient>
+    <linearGradient id="goldEdge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe9a3"/><stop offset="1" stop-color="#a86d14"/>
+    </linearGradient>
+    <linearGradient id="inner" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#16213f"/><stop offset="1" stop-color="#0a0f20"/>
+    </linearGradient>
+    <linearGradient id="gem" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#b8f3ff"/><stop offset=".45" stop-color="#38bdf8"/><stop offset="1" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- sayap kiri & kanan -->
+  <g fill="url(#gold)" opacity=".95">
+    <path d="M150 196 62 168l40 40-30 4 52 34-22 10 62 18z"/>
+    <path d="M362 196l88-28-40 40 30 4-52 34 22 10-62 18z"/>
+  </g>
+  <!-- perisai -->
+  <path d="M256 70l128 52v118c0 92-56 158-128 196-72-38-128-104-128-196V122z" fill="url(#gold)" stroke="url(#goldEdge)" stroke-width="6"/>
+  <path d="M256 102l100 41v97c0 74-44 128-100 160-56-32-100-86-100-160v-97z" fill="url(#inner)"/>
+  <!-- mahkota kecil -->
+  <path d="M214 92l18 22 24-30 24 30 18-22-8 36h-68z" fill="url(#gold)" stroke="#8a5a10" stroke-width="3"/>
+  <!-- permata -->
+  <g filter="url(#glow)">
+    <path d="M256 150l62 88-62 112-62-112z" fill="url(#gem)"/>
+  </g>
+  <path d="M256 150l62 88h-62z" fill="#ffffff" opacity=".28"/>
+  <path d="M194 238h62l0 112z" fill="#0b1b4d" opacity=".35"/>
+  <path d="M256 150l62 88-62 112-62-112z" fill="none" stroke="#e0f7ff" stroke-width="4" opacity=".8"/>
+</svg>

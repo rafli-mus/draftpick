@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e1a">
+<title>DraftPick ML</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="appbar">
+  <div class="brand"><img src="icon.svg" alt=""><div><b>Draft<span>Pick</span></b><small id="dataStamp">Data resmi MLBB Academy</small></div></div>
+  <label class="rankpill">
+    <svg viewBox="0 0 24 24"><path d="M12 2l3 6 6 .9-4.5 4.3 1 6.3L12 16.6 6.5 19.5l1-6.3L3 8.9 9 8z"/></svg>
+    <select id="rankSel" aria-label="Rank">
+      <option value="all">Semua Rank</option>
+      <option value="epic">Epic</option>
+      <option value="legend">Legend</option>
+      <option value="mythic">Mythic</option>
+      <option value="honor">Mythical Honor</option>
+      <option value="glory">Mythical Glory</option>
+    </select>
+  </label>
+</header>
+
+<main>
+  <!-- ================= DRAFT ================= -->
+  <section id="scr-draft" class="screen on">
+    <div class="match">
+      <div class="team ally"><div class="team-h"><i></i>Tim Kita</div><div class="slots" id="allySlots"></div></div>
+      <div class="vs">VS</div>
+      <div class="team enemy"><div class="team-h"><i></i>Musuh</div><div class="slots" id="enemySlots"></div></div>
+    </div>
+    <div class="banbar"><span class="lbl">BAN</span><div id="banSlots" class="banrow"></div></div>
+
+    <div class="panel winpanel">
+      <div class="panel-h"><h2>Peluang Menang</h2><div class="acts"><button class="help" data-help="peluang">?</button><button id="resetBtn" class="btn-ghost sm">↺ Draft Baru</button></div></div>
+      <div class="verdict" id="verdict">Pilih hero untuk mulai</div>
+      <div class="winbar"><div id="barAlly"></div><div id="barEnemy"></div></div>
+      <div class="winnums"><div><b id="pAlly">50.0%</b><small>Tim Kita</small></div><div class="r"><b id="pEnemy">50.0%</b><small>Musuh</small></div></div>
+      <div id="whyBox" class="breakdown"></div>
+    </div>
+
+    <div class="seg" id="draftSeg">
+      <button data-dtab="reco" class="on">Rekomendasi</button>
+      <button data-dtab="ban">Ancaman &amp; Ban</button>
+      <button data-dtab="emblem">Emblem</button>
+    </div>
+
+    <div class="panel" data-dpanel="reco">
+      <div class="panel-h"><h2>Pick Terbaik untuk Tim Kita</h2><button class="help" data-help="reko">?</button></div>
+      <div class="chips" id="laneChips"></div>
+      <div id="recoList" class="list"></div>
+    </div>
+    <div class="panel" data-dpanel="ban" hidden>
+      <div class="panel-h"><h2>Hero Paling Berbahaya untuk Musuh</h2><button class="help" data-help="ancaman">?</button></div>
+      <div id="threatList" class="list"></div>
+    </div>
+    <div class="panel" data-dpanel="emblem" hidden>
+      <div class="panel-h"><h2>Emblem &amp; Build Tim Kita</h2><button class="help" data-help="emblem">?</button></div>
+      <div id="emblemBox"></div>
+    </div>
+  </section>
+
+  <!-- ================= HERO ================= -->
+  <section id="scr-hero" class="screen">
+    <div class="searchbox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="heroSearch" placeholder="Cari hero… (misal: Layla)"></div>
+    <div class="chips" id="heroRoleChips"></div>
+    <div id="heroGrid" class="grid"></div>
+  </section>
+
+  <!-- ================= TIER ================= -->
+  <section id="scr-tier" class="screen">
+    <div class="panel">
+      <div class="panel-h"><h2>Tier List</h2><button class="help" data-help="tier">?</button></div>
+      <div class="chips" id="tierRoleChips"></div>
+      <div class="seg mini" id="tierSort">
+        <button data-tsort="tier" class="on">Tier</button><button data-tsort="wr">Win Rate</button><button data-tsort="pick">Pick</button><button data-tsort="ban">Ban</button>
+      </div>
+      <div id="tierList" class="tierlist"></div>
+    </div>
+  </section>
+
+  <!-- ================= UPDATE ================= -->
+  <section id="scr-update" class="screen"><div id="updateBox"></div></section>
+
+  <!-- ================= INFO ================= -->
+  <section id="scr-info" class="screen"><div id="infoBox"></div></section>
+</main>
+
+<nav class="bottomnav">
+  <button data-scr="draft" class="on"><svg viewBox="0 0 24 24"><path d="M4 5h7v14H4zM13 5h7v14h-7z"/></svg>Draft</button>
+  <button data-scr="hero"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Hero</button>
+  <button data-scr="tier"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Tier</button>
+  <button data-scr="update"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-4.5M4 4v4h4M4 13a8 8 0 0 0 14.6 4.5M20 20v-4h-4"/></svg><span class="dot" id="updDot" hidden></span>Update</button>
+  <button data-scr="info"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Info</button>
+</nav>
+
+<!-- Pemilih hero -->
+<div id="picker" class="sheet-wrap" hidden>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="sheet-h"><b id="pickerTitle">Pilih hero</b><button class="btn-ghost sm" data-close>Tutup</button></div>
+    <div class="searchbox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="pickerSearch" placeholder="Cari hero…"></div>
+    <div class="chips" id="roleChips"></div>
+    <div id="pickerGrid" class="grid"></div>
+    <button id="pickerClear" class="btn-ghost wide">Kosongkan slot ini</button>
+  </div>
+</div>
+
+<!-- Detail hero -->
+<div id="heroSheet" class="sheet-wrap" hidden>
+  <div class="sheet tall"><div class="grab"></div><div id="heroDetail"></div></div>
+</div>
+
+<!-- Penjelasan -->
+<div id="helpSheet" class="sheet-wrap" hidden>
+  <div class="sheet"><div class="grab"></div><div id="helpBody" class="prose"></div><button class="btn-gold wide" data-close>Mengerti</button></div>
+</div>
+
+<!-- Dialog konfirmasi (dialog bawaan browser tidak muncul di aplikasi Android) -->
+<div id="askSheet" class="sheet-wrap center" hidden>
+  <div class="dialog"><b id="askTitle"></b><p id="askText"></p>
+    <div class="dlg-btns"><button class="btn-ghost" id="askNo">Batal</button><button class="btn-gold" id="askYes">Ya</button></div></div>
+</div>
+<div id="toast" class="toast" hidden></div>
+
+<div id="loading" class="loading"><img src="icon.svg" alt=""><div>Memuat data hero…</div></div>
+<script src="update.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
